@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Money Tracker</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4CAF50">
+    <link rel="icon" href="iconbudget.png" type="image/png">
+</head>
+<body>
+    <h1>Money Tracker</h1>
+    
+    <div class="balance">Balance: <span id="balance">₱0.00</span></div>
+    
+    <div class="summary">
+        <div>Income: <span id="income" style="color:green">+₱0.00</span></div>
+        <div>Expense: <span id="expense" style="color:red">-₱0.00</span></div>
+    </div>
+
+    <input id="amount" type="number" placeholder="Enter amount">
+    
+    <div class="buttons">
+        <button onclick="addIncome()">Income</button>
+        <button onclick="addExpense()">Expense</button>
+    </div>
+
+    <ul id="history"></ul>
+
+    <script>let balance = 0;
+let income = 0;
+let expense = 0;
+
+
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+}
+
+function addIncome() {
+    let amount = parseFloat(document.getElementById('amount').value);
+    if (!isNaN(amount) && amount > 0) {
+        income += amount;
+        balance += amount;
+        updateDisplay();
+        addToHistory('Income', amount);
+    }
+}
+
+function addExpense() {
+    let amount = parseFloat(document.getElementById('amount').value);
+    if (!isNaN(amount) && amount > 0) {
+        expense += amount;
+        balance -= amount;
+        updateDisplay();
+        addToHistory('Expense', amount);
+    }
+}
+
+function updateDisplay() {
+    document.getElementById('balance').textContent = '₱' + balance.toFixed(2);
+    document.getElementById('income').textContent = '+₱' + income.toFixed(2);
+    document.getElementById('expense').textContent = '-₱' + expense.toFixed(2);
+}
+
+function addToHistory(type, amount) {
+    let ul = document.getElementById('history');
+    let li = document.createElement('li');
+    li.textContent = type + ': ₱' + amount.toFixed(2);
+    li.style.color = type === 'Income' ? 'green' : 'red';
+    ul.insertBefore(li, ul.firstChild);
+}
+
+</script>
+</body>
+</html>
+
